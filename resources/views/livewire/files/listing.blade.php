@@ -7,14 +7,13 @@
         <x-slot name="headerRight">
             @if ($shareAvailable && $model_type && $model_id)
                 {{-- Unterlagen über das Download-Portal anfordern (nfgarching/share) --}}
-                <button type="button" class="btn btn-sm btn-outline-secondary me-1" x-data
-                    title="Unterlagen über das Download-Portal anfordern"
-                    x-on:click="Livewire.dispatch('nfshare-open', { options: @js([
+                <x-button.dispatch frame frameSize="xl" :href="route('nfshare.compose')" :data="[
                         'context' => ['model' => $model_type.':'.$model_id, 'model_type' => $model_type, 'model_id' => $model_id],
-                        'request_upload' => true,
-                    ]) })">
-                    <i class="bi bi-cloud-arrow-up"></i> <span class="d-none d-md-inline">Anfordern</span>
-                </button>
+                        'tab' => 'request',
+                    ]" popup="width=1000,height=900" type="outline-secondary" class="btn btn-sm me-1 btn-"
+                    tooltip="Unterlagen über das Download-Portal anfordern">
+                    <i class="bi bi-cloud-arrow-down"></i> <span class="d-none d-md-inline">Anfordern</span>
+                </x-button.dispatch>
             @endif
             @if ($rows->isNotEmpty())
                 <x-button.chatbot :data="[
@@ -100,15 +99,14 @@
                             </x-button.link>
                             @if ($shareAvailable)
                                 {{-- Über das Download-Portal bereitstellen (nfgarching/share) --}}
-                                <button type="button" class="btn btn-outline-primary" x-data
-                                    title="Über das Download-Portal senden"
-                                    x-on:click="Livewire.dispatch('nfshare-open', { options: @js([
+                                <x-button.dispatch frame frameSize="xl" :href="route('nfshare.compose')" :data="[
                                         'context' => ['model' => $file->model_type.':'.$file->model_id, 'model_type' => $file->model_type, 'model_id' => $file->model_id],
                                         'file_ids' => [$file->id],
                                         'subject' => pathinfo($file->name, PATHINFO_FILENAME),
-                                    ]) })">
+                                    ]" popup="width=1000,height=900" type="outline-primary"
+                                    tooltip="Über das Download-Portal senden">
                                     <i class="bi bi-cloud-arrow-up"></i>
-                                </button>
+                                </x-button.dispatch>
                             @endif
                             <x-button.link :href="route('files.show', $file)" type="outline-secondary">
                                 <i class="bi bi-files"></i>
