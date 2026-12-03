@@ -2,6 +2,7 @@
 
 namespace Nfgarching\Files\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -79,11 +80,82 @@ class File extends Model
         'disk',
         'name',
         'size',
+        'model_type',
     ];
+
+    /** Wert des Listenfilters `zuordnung` für noch nicht zugeordnete Dateien */
+    public const UNASSIGNED = 'offen';
 
     public function model(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * Besitzer-Typen, die nur „abgelegt, aber noch nicht zugeordnet“ bedeuten
+     * (config files.inbox_model_types, Standard: App\Models\User).
+     *
+     * @return list<string>
+     */
+    public static function inboxModelTypes(): array
+    {
+        return array_values((array) config('files.inbox_model_types', ['App\Models\User']));
+    }
+
+    /**
+     * Posteingang: Dateien ohne fachlichen Besitzer – kein model_type/model_id
+     * oder ein Besitzer aus files.inbox_model_types.
+     */
+    public function scopeUnassigned(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->whereNull('model_type')
+            ->orWhereNull('model_id')
+            ->orWhere('model_id', 0)
+            ->orWhereIn('model_type', static::inboxModelTypes()));
+    }
+
+    /** Gegenstück zu unassigned() */
+    public function scopeAssigned(Builder $query): void
+    {
+        $query->whereNotNull('model_type')
+            ->whereNotNull('model_id')
+            ->where('model_id', '!=', 0)
+            ->whereNotIn('model_type', static::inboxModelTypes());
+    }
+
+    /**
+     * Listenfilter `zuordnung`: File::UNASSIGNED (Posteingang) oder ein model_type.
+     */
+    public function scopeZuordnung(Builder $query, ?string $value): void
+    {
+        if ($value === self::UNASSIGNED) {
+            $query->unassigned();
+        } elseif ($value) {
+            $query->assigned()->where('model_type', $value);
+        }
+    }
+
+    public function isUnassigned(): bool
+    {
+        return ! $this->model_type || ! $this->model_id
+            || in_array($this->model_type, static::inboxModelTypes(), true);
+    }
+
+    /** Lesbare Bezeichnung eines Besitzer-Typs (config files.owner_labels, sonst Klassenname) */
+    public static function ownerLabel(?string $modelType): string
+    {
+        if (! $modelType) {
+            return '–';
+        }
+
+        return ((array) config('files.owner_labels', []))[$modelType] ?? class_basename($modelType);
+    }
+
+    /** Anzahl der Dateien im Posteingang (Badge in der Liste) */
+    public static function unassignedCount(): int
+    {
+        return static::query()->unassigned()->count();
     }
 
     public function formatBytes($precision = 1)

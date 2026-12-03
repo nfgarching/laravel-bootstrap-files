@@ -204,6 +204,23 @@ FileType::options();                   // → ['image' => 'Bild', 'pdf' => 'PDF'
 | `$file->isArchiveSigned()` | Archivfassung gesiegelt? |
 | `$file->isOriginalDocument()` / `$file->setOriginalDocument(bool)` | Schalter „Original Dokument“ (behält bzw. holt Original zurück; aus = Archivfassung ersetzt) |
 | `$file->isOriginalReplaced()` | Archivfassung ist Hauptdatei, Original im Papierkorb |
+| `$file->isUnassigned()` / `File::unassigned()` / `File::assigned()` | Posteingang: noch keinem Datensatz zugeordnet (siehe unten) |
+| `File::ownerLabel($modelType)` | Bezeichnung des Besitzers (`files.owner_labels`) |
+
+---
+
+## Posteingang und Zuordnung
+
+`state` beschreibt nur die technische Ablage (`incomplete` während des Speicherns, danach
+`active`). Ob eine Datei noch bearbeitet werden muss, ergibt sich aus dem **Besitzer**
+(`model_type`/`model_id`): Dateien ohne Besitzer, mit `model_id` 0 oder mit einem Typ aus
+`files.inbox_model_types` (Standard `App\Models\User`, also `File::storeUpload()` ohne
+Zuordnung) liegen im **Posteingang**.
+
+In der Dateiliste steht bei solchen Dateien in der Spalte **„Zuordnung“** statt des
+Knopfs zum Besitzer (der hier ins Leere führte) „Posteingang“. Der Knopf
+**„Posteingang (n)“** im Kopf und der Filter `?zuordnung=offen` zeigen die offenen Dateien,
+`?zuordnung=<model_type>` die eines Besitzer-Typs.
 
 ---
 
@@ -240,7 +257,7 @@ bietet die Dateiliste:
 
 Hochgeladene Unterlagen legt das Share-Package über `File::storeUpload()` an (als
 Original) und löst `NewFiles` aus – mit dem Datensatz aus der Anforderung als Besitzer
-und `data.source = 'portal'`.
+und `data.source = 'portal'`. Ohne Datensatz bleibt die Datei im Posteingang.
 
 ## Abhängigkeiten
 

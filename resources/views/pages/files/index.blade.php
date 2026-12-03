@@ -23,6 +23,11 @@
         if ($request->disk) {
             $activeFilters['disk'] = 'Disk: ' . $request->disk;
         }
+        if ($request->zuordnung) {
+            $activeFilters['zuordnung'] = 'Zuordnung: ' . ($request->zuordnung === \Nfgarching\Files\Models\File::UNASSIGNED
+                ? 'Posteingang'
+                : \Nfgarching\Files\Models\File::ownerLabel($request->zuordnung));
+        }
         if ($request->state) {
             $activeFilters['state'] = 'Status: ' . $request->state;
         }
@@ -46,6 +51,7 @@
                     'id' => 'Anlage',
                     'name' => 'Dateiname',
                     'disk' => 'Disk',
+                    'model_type' => 'Zuordnung',
                     'state' => 'Status',
                     'type' => 'Typ',
                     'size' => 'Größe',
@@ -106,6 +112,7 @@
                 @endforeach
                 <x-table.filter.search field="search" table="files" :oldval="$request->search" />
                 <x-file.filter.select field="disk" />
+                <x-table.filter.select field="zuordnung" :options="$zuordnungOptions" :oldval="$request->zuordnung" />
                 <x-file.filter.select field="state" />
                 <x-file.filter.select field="type" />
             </x-table.filter>
@@ -128,6 +135,20 @@
 
         <x-slot name="headerRight">
             <x-button.group>
+                {{-- Posteingang: abgelegte, aber noch keinem Datensatz zugeordnete Dateien --}}
+                <a href="{{ route('files.index', [...array_filter($request->only(['per_page'])), 'zuordnung' => \Nfgarching\Files\Models\File::UNASSIGNED]) }}"
+                    @class([
+                        'btn',
+                        'btn-warning' => $unassignedCount,
+                        'btn-outline-secondary' => ! $unassignedCount,
+                        'active' => $request->zuordnung === \Nfgarching\Files\Models\File::UNASSIGNED,
+                    ])
+                    title="Noch nicht zugeordnete Dateien">
+                    <i class="bi bi-inbox"></i> Posteingang
+                    @if ($unassignedCount)
+                        <span class="badge text-bg-light">{{ $unassignedCount }}</span>
+                    @endif
+                </a>
                 @if (Route::has('disk-inbox.index'))
                     <x-button.dispatch X_modalName="openModalUpload" :href="route('disk-inbox.index')" type="outline-secondary">
                         <i class="bi bi-hdd-network"></i>
@@ -198,7 +219,7 @@
                     @if ($loop->first)
                         <x-slot:header>
                             <th></th>
-                            <th></th>
+                            <x-table.head.sort field="model_type" label="Zuordnung" />
                             <x-table.head.sort field="disk" />
                             <x-table.head.sort field="name" label="Dateiname" />
                             <x-table.head.sort field="state" />
@@ -221,7 +242,15 @@
                             </x-button.group>
                         </td>
                         <td nowrap>
-                            <x-button.model :model="$file->model_type" :modid="$file->model_id" />
+                            {{-- Nicht zugeordnet: kein Sprung zum Besitzer (User hat keine Detailseite, model_id 0 liefe ins Leere) --}}
+                            @if ($file->isUnassigned())
+                                <a class="btn btn-warning" role="button" title="Noch nicht zugeordnet"
+                                    href="{{ route('files.index', array_merge($request->except('page'), ['zuordnung' => \Nfgarching\Files\Models\File::UNASSIGNED])) }}">
+                                    <i class="bi bi-inbox"></i> Posteingang
+                                </a>
+                            @else
+                                <x-button.model :model="$file->model_type" :modid="$file->model_id" />
+                            @endif
                         </td>
                         <td align="center" nowrap>
                             <a class="btn btn-sm btn-outline-primary" role="button"
@@ -353,6 +382,11 @@
                                 <label class="form-label small fw-semibold">Disk</label>
                                 <x-table.filter.dropdown field="disk" :options="$diskOptions" :oldval="$request->disk"
                                     label="Disk" onchange="" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Zuordnung</label>
+                                <x-table.filter.dropdown field="zuordnung" :options="$zuordnungOptions" :oldval="$request->zuordnung"
+                                    label="Zuordnung" onchange="" />
                             </div>
                             <div class="col-6">
                                 <label class="form-label small fw-semibold">Status</label>

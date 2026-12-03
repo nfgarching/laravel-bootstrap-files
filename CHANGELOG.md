@@ -8,6 +8,7 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Added
 
+- Posteingang: Filter „Zuordnung“ (`?zuordnung=offen` bzw. `=<model_type>`) und „Posteingang“ statt des Model-Knopfs bei nicht zugeordneten Dateien, Knopf „Posteingang (n)“; Model-Scopes `unassigned()`/`assigned()`/`zuordnung()`, `isUnassigned()`, `ownerLabel()`; Config `files.inbox_model_types`, `files.owner_labels`.
 - Bearbeitungssperre für Dateien: `lock($reason, $note)`, `unlock()`, `isLocked()`, `lockInfo()` (`custom_properties.locked`). Gesperrte Dateien bleiben „Original Dokument“, werden nie durch die Archivfassung ersetzt und lassen sich nicht löschen; OCR-Text und Archivfassung entstehen weiterhin daneben. Gedacht für extern signierte Dateien (z. B. aus dem beA-Package).
 - Event `FileTextExtracted` nach der OCR/Textauslese (Datei, Art, Disk, Pfad der Textdatei) – Anknüpfungspunkt für eine Volltextsuche.
 - Archivierung aller PDFs: PDF/A-2b + Optimierung, Validierung mit veraPDF, PAdES-Siegel mit RFC-3161-Zeitstempel (pyHanko); Job `ArchivePdf` nach OCR, bereits signierte PDFs bleiben unverändert (`docs/Archivierung.md`).

@@ -35,6 +35,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Posteingang (noch nicht zugeordnete Dateien)
+    |--------------------------------------------------------------------------
+    | Besitzer-Typen, die nur „abgelegt, aber noch nicht zugeordnet“ bedeuten.
+    | Dateien ohne model_type/model_id zählen immer zum Posteingang.
+    | Filter in der Dateiliste: /files?zuordnung=offen
+    |--------------------------------------------------------------------------
+    */
+
+    'inbox_model_types' => ['App\Models\User'],
+
+    /*
+    | Bezeichnungen der Besitzer in Spalte und Filter „Zuordnung“
+    | (unbekannte Typen: Klassenname ohne Namespace)
+    */
+
+    'owner_labels' => [
+        'App\Models\Dokument' => 'Dokument',
+        'Nfgarching\Documents\Models\Document' => 'Document',
+        'Nfgarching\Mails\Models\Mail' => 'Mail',
+        'Nfgarching\Bea\Models\BeaMessage' => 'beA',
+        'Nfgarching\Share\Models\Upload' => 'Portal',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | File Directory Prefix, Suffix and Postfix
     |--------------------------------------------------------------------------
     */

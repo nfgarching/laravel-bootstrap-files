@@ -28,6 +28,7 @@ class FileController
     public function index(Request $request)
     {
         $startTime = microtime(true);
+        $unassignedCount = File::unassignedCount();
 
         return view('files::index', [
             'files' => $this->get_rows($this->filteredQuery($request), $request),
@@ -37,17 +38,45 @@ class FileController
             'diskOptions' => $this->distinctOptions('disk'),
             'stateOptions' => $this->distinctOptions('state'),
             'typeOptions' => FileType::options(),
+            'zuordnungOptions' => $this->zuordnungOptions($unassignedCount),
+            'unassignedCount' => $unassignedCount,
         ]);
     }
 
     /**
-     * Dateien eingeschränkt auf die Filter der Liste (Disk, Status, Typ, Jahr
-     * der Anlage). Suche und Sortierung ergänzen get_rows()/getNavigationData()
+     * Auswahl für den Filter „Zuordnung“: Posteingang zuerst, dann die Besitzer-Typen
+     * mit Anzahl (Typen aus files.inbox_model_types zählen zum Posteingang).
+     *
+     * @return array<string, string>
+     */
+    private function zuordnungOptions(int $offen): array
+    {
+        $options = [];
+
+        if ($offen) {
+            $options[File::UNASSIGNED] = "Posteingang ({$offen})";
+        }
+
+        File::query()->assigned()
+            ->selectRaw('model_type, count(*) as anzahl')
+            ->groupBy('model_type')->orderBy('model_type')
+            ->get()
+            ->each(function ($row) use (&$options) {
+                $options[$row->model_type] = File::ownerLabel($row->model_type)." ({$row->anzahl})";
+            });
+
+        return $options;
+    }
+
+    /**
+     * Dateien eingeschränkt auf die Filter der Liste (Disk, Status, Typ, Zuordnung,
+     * Jahr der Anlage). Suche und Sortierung ergänzen get_rows()/getNavigationData()
      * – so blättert show() durch dieselbe Liste.
      */
     private function filteredQuery(Request $request): Builder
     {
         return File::query()
+            ->zuordnung($request->string('zuordnung')->toString() ?: null)
             ->when($request->disk, fn ($q, $v) => $q->where('disk', $v))
             ->when($request->state, fn ($q, $v) => $q->where('state', $v))
             ->when($request->type, fn ($q, $v) => $q->where('type', $v))
