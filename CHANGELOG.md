@@ -8,6 +8,7 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Added
 
+- Export mehrerer Dateien beliebiger Disks als ZIP oder in einen Serverordner: Service `FileExporter`, Knöpfe „ZIP“ und „In Ordner“ in der Datei-Liste; Config `files.export` (`FILES_EXPORT_DISK`, `FILES_EXPORT_PATH`).
 - Posteingang: Filter „Zuordnung“ (`?zuordnung=offen` bzw. `=<model_type>`) und „Posteingang“ statt des Model-Knopfs bei nicht zugeordneten Dateien, Knopf „Posteingang (n)“; Model-Scopes `unassigned()`/`assigned()`/`zuordnung()`, `isUnassigned()`, `ownerLabel()`; Config `files.inbox_model_types`, `files.owner_labels`.
 - Bearbeitungssperre für Dateien: `lock($reason, $note)`, `unlock()`, `isLocked()`, `lockInfo()` (`custom_properties.locked`). Gesperrte Dateien bleiben „Original Dokument“, werden nie durch die Archivfassung ersetzt und lassen sich nicht löschen; OCR-Text und Archivfassung entstehen weiterhin daneben. Gedacht für extern signierte Dateien (z. B. aus dem beA-Package).
 - Event `FileTextExtracted` nach der OCR/Textauslese (Datei, Art, Disk, Pfad der Textdatei) – Anknüpfungspunkt für eine Volltextsuche.

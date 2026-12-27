@@ -224,6 +224,27 @@ Knopfs zum Besitzer (der hier ins Leere führte) „Posteingang“. Der Knopf
 
 ---
 
+## Export (ZIP / Serverordner)
+
+`Nfgarching\Files\Services\FileExporter` exportiert mehrere Dateien beliebiger Disks:
+
+```php
+return app(FileExporter::class)->respond(
+    FileExporter::ZIP,          // Download; FileExporter::FOLDER = Kopie in neuen Ordner + Meldung
+    [['disk' => 'data', 'path' => '2026/files/a.pdf', 'name' => 'Klage.pdf', 'folder' => 'Unterordner']],
+    'Bezeichnung',              // Name des ZIP bzw. Ordners
+);
+```
+
+- Ziel des Ordnerexports: `FILES_EXPORT_DISK` (Standard: `files.save_disk`) und
+  `FILES_EXPORT_PATH` (Standard: `exports/files`), je Export `{Datum_Uhrzeit} {Bezeichnung}`.
+  Die Ordner werden nicht automatisch gelöscht.
+- Unzulässige Zeichen in Namen werden ersetzt, gleiche Namen nummeriert (`Klage (2).pdf`).
+- Fehlende Dateien stehen in `_Fehlende Dateien.txt`.
+- In der Datei-Liste (`/files`): „Select aktivieren“, Dateien markieren, „ZIP“ oder „In Ordner“.
+
+---
+
 ## Archivierung: PDF/A, Siegel und Zeitstempel
 
 Jedes PDF erhält nach der OCR eine Archivfassung: PDF/A-2b (ocrmypdf),

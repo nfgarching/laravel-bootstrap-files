@@ -312,6 +312,10 @@
                             <td colspan="8">
                                 <hr>
                                 <x-button.group>
+                                    <button class="btn btn-outline-dark" type="submit" value="zip" name="switchTo"
+                                        title="Markierte als ZIP herunterladen"><i class="bi bi-file-zip"></i> ZIP</button>
+                                    <button class="btn btn-outline-dark" type="submit" value="folder" name="switchTo"
+                                        title="Markierte in einen Serverordner kopieren"><i class="bi bi-folder-symlink"></i> In Ordner</button>
                                     <button class="btn btn-info" type="submit" value="testCheck"
                                         name="switchTo">Action</button>
                                     <button class="btn btn-danger" type="submit" value="delete" name="switchTo"

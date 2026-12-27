@@ -19,7 +19,7 @@ class ActionFileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'switchTo' => ['required', 'string', 'in:delete,testCheck'],
+            'switchTo' => ['required', 'string', 'in:delete,zip,folder,testCheck'],
             'checks' => ['required', 'array', 'min:1'],
             'checks.*' => ['integer'],
         ];

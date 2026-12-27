@@ -20,6 +20,8 @@ use Nfgarching\Files\Requests\ActionFileRequest;
 use Nfgarching\Files\Services\ConversionImg;
 use Nfgarching\Files\Services\ConversionOcr;
 use Nfgarching\Files\Services\ConversionPdf;
+use Nfgarching\Files\Services\FileExporter;
+use Symfony\Component\HttpFoundation\Response;
 
 class FileController
 {
@@ -348,11 +350,22 @@ class FileController
 
     /**
      * Sammelaktion aus der Liste. „delete“ löscht die markierten Dateien wie
-     * destroy() – nur die Datensätze, die Dateien auf der Disk bleiben.
+     * destroy() – nur die Datensätze, die Dateien auf der Disk bleiben. „zip“ und
+     * „folder“ exportieren sie (FileExporter).
      */
-    public function bulkAction(ActionFileRequest $request): RedirectResponse
+    public function bulkAction(ActionFileRequest $request, FileExporter $exporter): Response
     {
         $validated = $request->validated();
+
+        if (in_array($validated['switchTo'], [FileExporter::ZIP, FileExporter::FOLDER], true)) {
+            $entries = File::findMany($validated['checks'])->map(fn (File $file) => [
+                'disk' => (string) $file->disk,
+                'path' => (string) $file->file,
+                'name' => $file->name,
+            ]);
+
+            return $exporter->respond($validated['switchTo'], $entries, 'Dateien '.now()->format('Y-m-d'));
+        }
 
         if ($validated['switchTo'] !== 'delete') {
             return back()->with('message', 'Diese Aktion ist noch nicht implementiert');

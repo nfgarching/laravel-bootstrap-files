@@ -102,6 +102,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Export
+    |--------------------------------------------------------------------------
+    | Ziel für "In Serverordner kopieren" (FileExporter); je Export ein neuer
+    | Unterordner. disk null = save_disk
+    */
+
+    'export' => [
+        'disk' => env('FILES_EXPORT_DISK'),
+        'path' => env('FILES_EXPORT_PATH', 'exports/files'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Scan Inbox
     |--------------------------------------------------------------------------
     */
