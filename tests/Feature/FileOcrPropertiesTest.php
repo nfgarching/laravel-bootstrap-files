@@ -83,11 +83,10 @@ test('die Detailansicht zeigt die Links im Props-Tab', function () {
         ->assertSee('o/ocr-x.txt');
 });
 
-test('die Migration übernimmt file_props in die Datei und löscht die Tabelle', function () {
+test('die Migration übernimmt file_props in die Datei und behält die Tabelle', function () {
     $migration = require __DIR__.'/../../database/migrations/2026_11_08_120000_move_file_props_to_file_columns.php';
 
-    expect(Schema::hasTable('file_props'))->toBeFalse();
-    $migration->down();
+    expect(Schema::hasTable('file_props'))->toBeTrue();
 
     Storage::disk('local')->put('ocrs/ocr-1.pdf', '%PDF');
     $ok = File::factory()->create(['disk' => 'local', 'generated_conversions' => ['thumb' => 'c/t.jpg']]);
@@ -101,7 +100,8 @@ test('die Migration übernimmt file_props in die Datei und löscht die Tabelle',
 
     $migration->up();
 
-    expect(Schema::hasTable('file_props'))->toBeFalse();
+    // Die alten Einträge bleiben als Rückfallebene erhalten (Schema::drop ist auskommentiert)
+    expect(DB::table('file_props')->count())->toBe(2);
 
     $ok->refresh();
     expect($ok->ocr())->toMatchArray(['type' => 'text', 'disk' => 'local', 'text' => 'ocrs/ocr-1.txt', 'size' => 42])

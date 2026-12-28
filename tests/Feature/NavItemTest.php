@@ -6,19 +6,19 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 /**
- * Navbar file-import / file-upload: Klick => iframe-Modal (xl), SHIFT => Popup,
+ * Navbar file-import / file-upload: Klick => iframe-Modal (Import xl, Upload lg), SHIFT => Popup,
  * CTRL => Tab. Der Abschluss läuft über finishPopup() im Popup-Layout.
  */
-test('file-import und file-upload öffnen das iframe-Modal in xl', function () {
+test('file-import und file-upload öffnen das iframe-Modal', function () {
     $this->actingAs(User::factory()->create());
 
     $html = view('files-layout::parts.navitems')->render();
 
-    foreach (['file-import', 'file-upload'] as $route) {
+    foreach (['file-import' => 'xl', 'file-upload' => 'lg'] as $route => $size) {
         $url = route($route);
 
         expect(html_entity_decode($html, ENT_QUOTES))
-            ->toContain("openFrameModal('".$url."', \"\", 'xl')")
+            ->toContain("openFrameModal('".$url."', \"\", '".$size."')")
             ->toContain("event.shiftKey) { openPopup('".$url."'")
             ->toContain("event.ctrlKey) { openTab('".$url."')");
     }
